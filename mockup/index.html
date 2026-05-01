@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>말하듯 글쓰기 · 책장</title>
+<!-- cache-bust: 2026-04-24 v4 — hover 애니메이션을 3D 회전에서 슬라이드+페이드로 교체 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" />
+<style>
+  /* ---------- Reset & base ---------- */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+      "SF Pro Text", "Söhne", "Helvetica Neue", Arial, sans-serif;
+    background: #FFFFFF;
+    color: #0D0D0D;
+    font-size: 15px;
+    line-height: 1.55;
+    letter-spacing: -0.003em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; border: 0; background: transparent; color: inherit; padding: 0; }
+  h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.02em; color: #0D0D0D; }
+  p { margin: 0; }
+  img { display: block; }
+
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- Top nav (shared with sub-pages — mirrors styles.css) ---------- */
+  .topnav {
+    border-bottom: 1px solid #E8E6E0;
+    background: rgba(250, 250, 247, 0.85);
+    backdrop-filter: saturate(180%) blur(12px);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .topnav-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .topnav .brand { font-size: 17px; font-weight: 600; letter-spacing: -0.03em; }
+  .topnav .brand .dot { color: #4A5D4A; }
+  .topnav-links { display: flex; gap: 24px; align-items: center; }
+  .topnav-links a { font-size: 14px; color: #6B6B6B; transition: color 160ms cubic-bezier(0.2, 0, 0, 1); }
+  .topnav-links a:hover { color: #1A1A1A; }
+  .topnav-links a.active { color: #1A1A1A; font-weight: 500; }
+  .topnav-user { display: flex; align-items: center; gap: 12px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 9px 16px; font-size: 14px; font-weight: 500;
+    border-radius: 8px;
+    transition: all 160ms cubic-bezier(0.2, 0, 0, 1);
+    white-space: nowrap;
+  }
+  .btn-sm { padding: 6px 12px; font-size: 13px; }
+  .btn-primary { background: #4A5D4A; color: #FFFFFF; }
+  .btn-primary:hover { background: #3A4B3A; }
+
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: #EEF1EE; color: #4A5D4A;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: 56px 0 32px; }
+  .hero h1 { font-size: 34px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; }
+  .hero .sub { margin-top: 8px; color: #6E6E80; font-size: 15px; }
+
+  /* ---- Shelf picker (replaces the hero h1) ---- */
+  .shelf-picker { position: relative; display: inline-block; }
+  .shelf-picker-trigger {
+    display: inline-flex; align-items: center; gap: 8px;
+    font: inherit;
+    font-size: 34px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.15;
+    color: #0D0D0D; background: transparent; border: 0; padding: 0;
+    cursor: pointer;
+  }
+  .shelf-picker-caret {
+    width: 22px; height: 22px;
+    color: #8E8EA0;
+    margin-top: 6px;
+    transition: transform 0.18s ease, color 0.14s ease;
+  }
+  .shelf-picker-trigger:hover .shelf-picker-caret { color: #0D0D0D; }
+  .shelf-picker-trigger[aria-expanded="true"] .shelf-picker-caret {
+    transform: rotate(180deg); color: #0D0D0D;
+  }
+  .shelf-picker-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    min-width: 220px;
+    background: #FFFFFF;
+    border: 1px solid #E8E6E0;
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.10), 0 2px 6px rgba(0,0,0,0.05);
+    padding: 6px;
+    z-index: 50;
+  }
+  .shelf-picker-menu[hidden] { display: none; }
+  .shelf-picker-item {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; gap: 12px;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: #0D0D0D;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.12s ease;
+  }
+  .shelf-picker-item:hover { background: #F4F4F2; }
+  .shelf-picker-item[aria-selected="true"] { color: #4A5D4A; font-weight: 500; }
+  .shelf-picker-check {
+    width: 16px; height: 16px; color: #4A5D4A;
+    opacity: 0;
+    flex-shrink: 0;
+  }
+  .shelf-picker-item[aria-selected="true"] .shelf-picker-check { opacity: 1; }
+  .shelf-picker-divider { height: 1px; background: #ECECEC; margin: 6px 2px; }
+  .shelf-picker-item--ghost { color: #6E6E80; font-weight: 400; }
+
+  section { padding: 24px 0; }
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .section-head h2 {
+    font-size: 13px; font-weight: 600; color: #0D0D0D;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .section-head .count { font-size: 13px; color: #8E8EA0; font-variant-numeric: tabular-nums; }
+  .section-head .head-left { display: flex; align-items: baseline; gap: 10px; }
+  .section-head .head-right { display: flex; align-items: center; gap: 14px; }
+
+  /* ---------- View switch (segment control) ---------- */
+  .view-switch {
+    display: inline-flex;
+    background: #F0F0F2;
+    border-radius: 7px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .view-btn {
+    border: 0;
+    background: transparent;
+    padding: 5px 11px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #6E6E80;
+    cursor: pointer;
+    font-family: inherit;
+    transition: color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+  .view-btn:hover:not(.active) { color: #0D0D0D; }
+  .view-btn.active {
+    background: #FFFFFF;
+    color: #0D0D0D;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+
+  /* ---------- Current book ---------- */
+  .current {
+    display: grid; grid-template-columns: 110px 1fr; gap: 24px;
+    padding: 22px; border: 1px solid #E5E5E5; border-radius: 10px;
+    align-items: center;
+    transition: border-color .15s ease;
+  }
+  .current:hover { border-color: #C7C7C7; }
+  .current-cover {
+    width: 110px; height: 165px;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    overflow: hidden;
+    background: #F4F4F4;
+    position: relative;
+  }
+  .current-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .current-main .label {
+    font-size: 11px; color: #10A37F; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px;
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .current-main .label::before {
+    content: ""; width: 6px; height: 6px; background: #10A37F; border-radius: 50%;
+  }
+  .current-main h3 { margin-top: 6px; font-size: 22px; letter-spacing: -0.02em; }
+  .current-main .meta { margin-top: 4px; font-size: 13px; color: #6E6E80; }
+  .current-main .meta .dot { color: #C7C7C7; margin: 0 6px; }
+
+  /* ==================================================
+     BOOKSHELF — spines by default, cover reveals on hover
+     ================================================== */
+
+  /* Defensive: hide legacy elements if any stale DOM remains */
+  .spine-emoji,
+  .spine-line,
+  .book-cover-emoji,
+  .cover-emoji { display: none !important; }
+
+  .shelf-group { margin-top: 28px; }
+  .shelf-year {
+    font-size: 12px; font-weight: 500; color: #8E8EA0;
+    letter-spacing: 0.05em; margin-bottom: 18px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shelf {
+    display: flex;
+    flex-wrap: nowrap;            /* spine view: scroll horizontally rather than wrap */
+    align-items: flex-start;
+    column-gap: 4px;              /* spines touch like real books */
+    padding: 0 0 80px;            /* room for book-info that pops below on hover */
+    margin-bottom: 24px;
+    position: relative;           /* for absolute popups */
+    overflow-x: auto;
+    overflow-y: hidden;           /* clip vertical overflow; horizontal scrolls */
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0,0,0,0.2) transparent;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+  .shelf::-webkit-scrollbar { height: 8px; }
+  .shelf::-webkit-scrollbar-track { background: transparent; }
+  .shelf::-webkit-scrollbar-thumb {
+    background: rgba(0,0,0,0.18);
+    border-radius: 4px;
+  }
+  .shelf::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.32); }
+  .shelf-group { border: none !important; box-shadow: none !important; background: transparent !important; }
+
+  /* ------ Book container ------
+     Container grows as the spine swings open in 3D (see below),
+     revealing the cover that was hidden behind it. */
+  .book {
+    flex: 0 0 var(--spine-width, 54px);   /* set per-book by JS from page count */
+    height: 240px;
+    position: relative;
+    z-index: 1;
+    cursor: pointer;
+    transition: flex-basis 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .book:hover {
+    flex-basis: 200px;          /* 25px breathing + cover (150) + 25px breathing */
+    z-index: 40;
+  }
+
+  .book-3d {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    perspective: 1100px;
+    transform-style: preserve-3d;
+  }
+
+  /* ------ Spine face (default-visible) ------
+     Fill = the leftmost ~1px column of the cover, stretched to 54px wide.
+     This gives each spine a color that naturally extends from its own cover. */
+  .spine {
+    position: absolute;
+    inset: 0;
+    width: var(--spine-width, 54px);
+    height: 240px;
+    border-radius: 3px 3px 0 0;
+    overflow: hidden;
+    background-color: #4A4245;                 /* fallback if image fails */
+    background-image: var(--cover);
+    background-size: 10000% 100%;              /* scale so only leftmost pixels are visible */
+    background-position: left center;
+    background-repeat: no-repeat;
+    box-shadow:
+      inset 2px 0 3px rgba(255,255,255,0.09),
+      inset -2px 0 5px rgba(0,0,0,0.22),
+      0 2px 3px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 0;
+    z-index: 2;
+    transform-origin: right center;
+    transform: rotateY(0);
+    backface-visibility: hidden;
+    transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 0.55s ease;
+    will-change: transform;
+  }
+
+  .spine-title {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    font-size: 14px;
+    font-weight: 600;
+    color: #FFFFFF;
+    letter-spacing: 0.04em;
+    line-height: 1.04;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-height: 170px;
+  }
+
+  .spine-author { display: none; }   /* title-only spine */
+
+  .spine-mark {
+    position: absolute;
+    top: 8px;
+    right: 5px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    opacity: 0.92;
+  }
+
+  /* ---- Light-spine variant ----
+     When the cover's leftmost pixels produce a light spine, swap
+     text to black so the contrast ratio stays WCAG-compliant.
+     The data attribute is set at load time by the script at the
+     end of the document (luminance sampled from the cover image). */
+  .book[data-spine-theme="light"] .spine-title { color: #0D0D0D; }
+  .book[data-spine-theme="light"] .spine-author { color: rgba(0,0,0,0.72); }
+  .book[data-spine-theme="light"] .spine-mark { background: #0D0D0D; }
+
+  /* ---- Spine rotates open on hover ----
+     The spine hinges on its right edge (where it meets the cover)
+     and rotates backward in 3D, like opening a door. As it sweeps
+     past 90°, its back face is hidden and the cover behind it
+     becomes visible. */
+  .book:hover .spine {
+    transform: rotateY(-105deg);
+    box-shadow:
+      inset 2px 0 3px rgba(255,255,255,0.09),
+      inset -2px 0 5px rgba(0,0,0,0.22),
+      -6px 8px 14px rgba(0,0,0,0.18);
+  }
+
+  /* ------ Cover face (revealed on hover) ------
+     Starts offset to the right (behind where the spine sits) and
+     slides leftward into the spine's vacated spot as the spine
+     rotates open — so the left side never looks empty. */
+  .face-cover {
+    position: absolute;
+    top: 8px;
+    left: 25px;
+    width: 150px;
+    height: 225px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #F4F4F4;
+    box-shadow:
+      0 18px 44px rgba(0,0,0,0.30),
+      0 6px 14px rgba(0,0,0,0.14);
+    transform: translateX(calc(var(--spine-width, 54px) - 25px));  /* starts at spine's right edge */
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+    transition:
+      transform 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.28s ease;
+    will-change: transform, opacity;
+  }
+  .face-cover img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  .book:hover .face-cover {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+    transition:
+      transform 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.32s ease 0.12s;
+  }
+
+  /* Info below the cover — fades in as the cover settles */
+  .book-info {
+    position: absolute;
+    top: 100%;
+    left: 25px;                   /* align under cover's final position */
+    width: 150px;
+    margin-top: 10px;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .book-info .t {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #0D0D0D;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .book-info .a {
+    font-size: 11px;
+    color: #8E8EA0;
+    margin-top: 3px;
+  }
+  .book:hover .book-info {
+    opacity: 1;
+    transition: opacity 0.22s ease 0.18s;
+  }
+
+  /* ==================================================
+     COVER VIEW — grid of covers, no spine interaction
+     Activated when the section has data-view="cover".
+     Overrides the spine animation styles above.
+     ================================================== */
+  [data-view="cover"] .shelf {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    column-gap: 28px;
+    row-gap: 40px;
+    padding: 0 0 8px;
+    overflow: visible;               /* restore so hover lift/shadow aren't clipped */
+  }
+  [data-view="cover"] .book {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;                       /* space between date, cover, title block */
+    flex: none;
+    width: 100%;
+    height: auto;
+    z-index: auto;
+    transition: transform 0.22s ease;
+  }
+  [data-view="cover"] .book:hover {
+    z-index: 2;
+    transform: translateY(-2px);
+  }
+  /* Date badge above the cover (e.g. "NOV 2025") */
+  [data-view="cover"] .book-date {
+    order: 1;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #8E8EA0;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-view="cover"] .book-3d {
+    perspective: none;
+    transform-style: flat;
+    height: auto;
+    order: 2;                        /* cover between date and title block */
+  }
+  [data-view="cover"] .spine { display: none; }
+
+  [data-view="cover"] .face-cover {
+    position: relative;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+    border-radius: 2px 5px 5px 2px;  /* tighter on the spine side */
+    box-shadow:
+      0 4px 10px -2px rgba(0,0,0,0.08),
+      0 1px 3px rgba(0,0,0,0.05);
+    transition: box-shadow 0.22s ease, transform 0.22s ease;
+    will-change: auto;
+  }
+  /* Left-edge page stack — keeps the book feel from the reference */
+  [data-view="cover"] .face-cover::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      rgba(0,0,0,0.16) 0%,
+      rgba(0,0,0,0.06) 60%,
+      rgba(255,255,255,0.10) 100%
+    );
+    z-index: 2;
+    pointer-events: none;
+  }
+  [data-view="cover"] .face-cover::after { content: none; }
+  [data-view="cover"] .face-cover img { z-index: 1; }
+
+  [data-view="cover"] .book:hover .face-cover {
+    box-shadow:
+      0 14px 24px -8px rgba(0,0,0,0.16),
+      0 4px 10px -3px rgba(0,0,0,0.08);
+  }
+
+  /* Title + author sit BELOW the cover (reference style). */
+  [data-view="cover"] .book-info {
+    position: static;
+    order: 3;                        /* below cover */
+    top: auto;
+    bottom: auto;
+    left: auto;
+    right: auto;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    text-align: left;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: auto;
+    transition: none;
+  }
+  [data-view="cover"] .book-info .t {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #0D0D0D;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    white-space: normal;
+  }
+  [data-view="cover"] .book-info .a {
+    display: block;
+    font-size: 12.5px;
+    color: #8E8EA0;
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  [data-view="cover"] .book:hover .book-info {
+    opacity: 1;
+    transition: none;
+  }
+
+  /* ---------- Wishlist ---------- */
+  .wishlist { list-style: none; margin: 0; padding: 0; }
+  .wishlist li {
+    padding: 12px 0;
+    border-top: 1px solid #ECECEC;
+    color: #0D0D0D; font-size: 14.5px;
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer;
+    transition: color .1s ease;
+  }
+  .wishlist li:last-child { border-bottom: 1px solid #ECECEC; }
+  .wishlist li::before {
+    content: "+"; color: #C7C7C7; font-size: 14px; width: 16px;
+    transition: color .1s ease;
+  }
+  .wishlist li:hover { color: #10A37F; }
+  .wishlist li:hover::before { color: #10A37F; }
+
+  .divider { height: 24px; }
+  footer { padding: 48px 0 64px; color: #C7C7C7; font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="wrap topnav-inner">
+    <a href="index.html" class="brand">말하듯 글쓰기<span class="dot">.</span></a>
+    <div class="topnav-links">
+      <a href="index.html" class="active">책장</a>
+      <a href="wishlist.html">위시리스트</a>
+      <a href="#">멤버</a>
+      <a href="#">나의 기록</a>
+    </div>
+    <div class="topnav-user">
+      <a href="new-book.html" class="btn btn-primary btn-sm">+ 새 책 등록</a>
+      <div class="avatar" title="Bella">B</div>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <div class="shelf-picker">
+        <button type="button" class="shelf-picker-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span class="shelf-picker-label">우리 책장</span>
+          <svg class="shelf-picker-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="shelf-picker-menu" role="listbox" hidden>
+          <button type="button" class="shelf-picker-item" role="option" data-shelf="group" aria-selected="true">
+            <span>우리 책장</span>
+            <svg class="shelf-picker-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </button>
+          <button type="button" class="shelf-picker-item" role="option" data-shelf="mine" aria-selected="false">
+            <span>내 책장</span>
+            <svg class="shelf-picker-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </button>
+          <button type="button" class="shelf-picker-item" role="option" data-shelf="all" aria-selected="false">
+            <span>전체보기</span>
+            <svg class="shelf-picker-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </button>
+          <div class="shelf-picker-divider"></div>
+          <button type="button" class="shelf-picker-item shelf-picker-item--ghost" role="option" data-shelf="new">
+            <span>+ 새 책장 만들기</span>
+          </button>
+        </div>
+      </div>
+      <p class="sub">함께 읽고 나눈 20권</p>
+    </div>
+
+    <!-- 지금 읽는 중 -->
+    <section>
+      <div class="section-head">
+        <h2>지금 읽는 중</h2>
+      </div>
+      <a href="book.html" class="current-card">
+        <div class="detail-cover-wrap">
+          <div class="detail-cover">
+            <img src="https://image.aladin.co.kr/product/27134/83/cover200/k742731243_1.jpg" alt="오래된 질문" loading="lazy" />
+          </div>
+        </div>
+        <div class="detail-info">
+          <div class="info-meta-line">
+            <span>이번 달</span>
+            <span class="dot"></span>
+            <span>3주차 진행 중</span>
+          </div>
+          <h3>오래된 질문</h3>
+          <p class="author-line">장원재 · 에세이</p>
+
+          <div class="detail-meta">
+            <dl>
+              <dt>태그</dt><dd><span class="tag-badge tag-essay">에세이</span></dd>
+              <dt>기간</dt><dd>2026. 4. 16 ~ 5. 13</dd>
+              <dt>총</dt><dd>280p</dd>
+            </dl>
+          </div>
+        </div>
+      </a>
+    </section>
+
+    <!-- 지난 책 -->
+    <section class="bookshelf" data-view="cover">
+      <div class="section-head">
+        <div class="head-left">
+          <h2>지난 책</h2>
+          <span class="count">19권</span>
+        </div>
+        <div class="head-right">
+          <div class="view-switch" role="tablist" aria-label="책장 보기 방식">
+            <button type="button" class="view-btn active" data-view="cover" role="tab" aria-selected="true">표지</button>
+            <button type="button" class="view-btn" data-view="spine" role="tab" aria-selected="false">책등</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2025 -->
+      <div class="shelf-group" data-shelf-group="group">
+        <div class="shelf-year">2025 · 7권</div>
+        <div class="shelf">
+
+          <a href="book.html" class="book" style="--cover: url('https://image.aladin.co.kr/product/67/93/cover200/8937480972_2.jpg')">
+            <div class="book-3d">
+              <div class="spine">
+              <div class="spine-title">엄청나게 시끄럽고</div>
+              <div class="spine-author">조너선 사프란 포어</div>
+            </div>
+              <div class="face-cover">
+                <img src="https://image.aladin.co.kr/product/67/93/cover200/8937480972_2.jpg" alt="엄청나게 시끄럽고" loading="lazy"/>
+              </div>
+            </div>
+            <div class="book-info">
+              <div class="t">엄청나게 시끄럽고 믿을 수 없게 가까운</div>
+              <div class="a">조너선 사프란 포어 · 11.27</div>
+            </div>
+          </a>
+
+          <a href="book.html" class="book" style="--cover: url('https://image.aladin.co.kr/product/13133/29/cover200/s292032111_1.jpg')">
+            <div class="book-3d">
+              <div class="spine">
+              <span class="spine-mark" title="감상문 있음"></span>
+              <div class="spine-title">사탄탱고</div>
+              <div class="spine-author">크러스너호르커이</div>
+            </div>
+              <div class="face-cover">
+                <img src="https://image.aladin.co.kr/product/13133/29/cover200/s292032111_1.jpg" alt="사탄탱고" loading="lazy"/>
+              </div>
+            </div>
+            <div class="book-info">
+              <div class="t">사탄탱고</div>
+              <div class="a">크러스너호르커이 라슬로 · 10.14</div>
+            </div>
+          </a>
+
+          <a href="book.html" class="book" style="--cover: url('https://image.aladin.co.kr/product/38875/29/cover200/k602137105_1.jpg')">
+            <div class="book-3d">
+              <div class="spine">
+              <div class="spine-title">안과 겉</div>
+              <div class="spine-author">알베르 카뮈</div>
+            </div>
+              <div class="face-cover">
+                <img src="https://image.aladin.co.kr/product/38875/29/cover200/k602137105_1.jpg" alt="안과 겉" loading="lazy"/>
+              </div>
+            </div>
+            <div class="book-info">
+              <div class="t">안과 겉</div>
+              <div class="a">알베르 카뮈 · 09.01</div>
+            </div>
+          </a>
+
+          <a href="book.html" class="book" style="--cover: url('https://image.aladin.co.kr/product/35853/45/cover200/k982037474_1.jpg')">
+            <div class="book-3d">
+              <div class="spine">
+              <span class="spine-mark" title="감상문 있음"></span>
+              <div class="spine-title">자기만의 집</div>
+              <div class="spine-author">전경린</div>
+            </div>
+              <div class="face-cover">
+                <img src="https://image.aladin.co.kr/product/35853/45/cover200/k982037474_1.jpg" alt="자기만의 집" loading="lazy"/>
+              </div>
+            </div>
+            <div class="book-info">
+              <div class="t">자기만의 집</div>
+              <div class="a">전경린 · 04.30</div>
+            </div>
+          </a>
+
+          <a href="book.html" class="book" style="--cover: url('https://image.aladin.co.kr/product/34501/71/cover200/8930041752_2.jpg')">
+            <div class="book-3d">
+              <div class="spine">
+              <div class="spine-title">신의 개입</div>
+              <div class="spine-author">송의달</div>
+            </div>
+              <div class="face-cover">
+                <img src="https://image.aladin.co.kr/product/34501/71/cover200/8930041752_2.jpg" alt="신의 개입" loading="lazy"/>
+              </div>
+            </div>
+            <div class="book-info">
+              <div class="t">신의 개입</div>
+              <div class="a">송의달 · 02.26</div>
+            </div>
+          </a>
+
+          <a href="book.html" class="book" style="--cover: url('https://image.aladin.co.kr/product/29857/51/cover200/k202838025_2.jpg')">
+            <div class="book-3d">
+              <div class="spine">
+              <span class="spine-mark" title="감상문 있음"></span>
+              <div class="spine-title">미키 7</div>
+              <div class="spine-author">에드워드 애슈턴</div>
+            </div>
+              <div class="face-cover">
+                <img src="https://image.aladin.co.kr/product/29857/51/cover200/k202838025_2.jpg" alt="미키 7" loading="lazy"/>
+              </div>
+            </div>
+            <div class="book-info">
+              <div class="t">미키 7</div>
+              <div class="a">에드워드 애슈턴 · 02.07</div>
+            </div>
+          </a>
+
+          <a href="book.html" class="book" style="--cover: url('https://image.aladin.co.kr/product/10603/67/cover200/8965962099_1.jpg')">
+            <div class="book-3d">
+              <div class="spine">
+              <div class="spine-title">에고라는 적</div>
+              <div class="spine-author">라이언 홀리데이</div>
+            </div>
+              <div class="face-cover">
+                <img src="https://image.aladin.co.kr/product/10603/67/cover200/8965962099_1.jpg" alt="에고라는 적" loading="lazy"/>
+              </div>
+            </div>
+            <div class="book-info">
+              <div class="t">에고라는 적</div>
+              <div class="a">라이언 홀리데이 · 01.16</div>
+            </div>
+          </a>
+
+        </div>
+      </div>
+
+      <!-- 2024 -->
+      <div class="shelf-group" data-shelf-group="group">
+        <div class="shelf-year">2024 · 12권</div>
+        <div class="shelf">
+
+          <a href="book.html" class="book" style="--cover: url('https://image.aladin.co.kr/product/11708/39/cover200/8954646727_1.jpg')">
+            <div class="book-3d">
+              <div class="spine">
+              <div class="spine-title">모르는 사람들</div>
+              <div class="spine-author">이승우</div>
+            </div>
+              <div class="face-cover">
+                <img src="https://image.aladin.co.kr/product/11708/39/cover200/8954646727_1.jpg" alt="모르는 사람들" loading="lazy"/>
+              </div>
+            </div>
+            <div class="book-info">
+              <div class="t">모르는 사람들</div>
+              <div class="a">이승우 · 12.10</div>
+            </div>
+          </a>
+
+          <a href="book.html" class="book" style="--cover: url('https://image.aladin.co.kr/product/33371/83/cover200/k892938216_1.jpg')">
+            <div class="book-3d">
+              <div class="spine">
+              <div class="spine-title">성공 구조를 만드는</div>
+              <div class="spine-author">임영채</div>
+            </div>
+              <div class="face-cover">
+                <img src="https://image.aladin.co.kr/product/33371/83/cover200/k892938216_1.jpg" alt="성공 구조를 만드는 시스템 설계자" loading="lazy"/>
+              </div>
+            </div>
+            <div class="book-info">
+              <div class="t">성공 구조를 만드는 시스템 설계자</div>
+              <div class="a">임영채 · 11.08</div>
+            </div>
+          </a>
+
+          <a href="book.html" class="book" style="--cover: url('https://image.aladin.co.kr/product/17048/25/cover200/8932473900_1.jpg')">
+            <div class="book-3d">
+              <div class="spine">
+              <div class="spine-title">이기적 유전자</div>
+              <div class="spine-author">리처드 도킨스</div>
+            </div>
+              <div class="face-cover">
+                <img src="https://image.aladin.co.kr/product/17048/25/cover200/8932473900_1.jpg" alt="이기적 유전자" loading="lazy"/>
+              </div>
+            </div>
+            <div class="book-info">
+              <div class="t">이기적 유전자</div>
+              <div class="a">리처드 도킨스 · 10.10</div>
+            </div>
+          </a>
+
+          <a href="book.html" class="book" style="--cover: url('https://image.aladin.co.kr/product/43/68/cover200/s937460882_1.jpg')">
+            <div class="book-3d">
+              <div class="spine">
+              <div class="spine-title">오만과 편견</div>
+              <div class="spine-author">제인 오스틴</div>
+            </div>
+              <div class="face-cover">
+                <img src="https://image.aladin.co.kr/product/43/68/cover200/s937460882_1.jpg" alt="오만과 편견" loading="lazy"/>
+              </div>
+            </div>
+            <div class="book-info">
+              <div class="t">오만과 편견</div>
+              <div class="a">제인 오스틴 · 08.29</div>
+            </div>
+          </a>
+
+          <a href="book.html" class="book" style="--cover: url('https://image.aladin.co.kr/product/32/95/cover200/s062934786_1.jpg')">
+            <div class="book-3d">
+              <div class="spine">
+              <div class="spine-title">싯다르타</div>
+              <div class="spine-author">헤르만 헤세</div>
+            </div>
+              <div class="face-cover">
+                <img src="https://image.aladin.co.kr/product/32/95/cover200/s062934786_1.jpg" alt="싯다르타" loading="lazy"/>
+              </div>
+            </div>
+            <div class="book-info">
+              <div class="t">싯다르타</div>
+              <div class="a">헤르만 헤세 · 08.02</div>
+            </div>
+          </a>
+
+          <a href="book.html" class="book" style="--cover: url('https://image.aladin.co.kr/product/36327/21/cover200/k952038643_1.jpg')">
+            <div class="book-3d">
+              <div class="spine">
+              <div class="spine-title">부자의 마지막 가르침</div>
+              <div class="spine-author">다우치 마나부</div>
+            </div>
+              <div class="face-cover">
+                <img src="https://image.aladin.co.kr/product/36327/21/cover200/k952038643_1.jpg" alt="부자의 마지막 가르침" loading="lazy"/>
+              </div>
+            </div>
+            <div class="book-info">
+              <div class="t">부자의 마지막 가르침</div>
+              <div class="a">다우치 마나부 · 07.04</div>
+            </div>
+          </a>
+
+          <a href="book.html" class="book" style="--cover: url('https://image.aladin.co.kr/product/3164/26/cover200/8957365796_1.jpg')">
+            <div class="book-3d">
+              <div class="spine">
+              <div class="spine-title">EBS 자본주의</div>
+              <div class="spine-author">정지은 외</div>
+            </div>
+              <div class="face-cover">
+                <img src="https://image.aladin.co.kr/product/3164/26/cover200/8957365796_1.jpg" alt="EBS 다큐프라임 자본주의" loading="lazy"/>
+              </div>
+            </div>
+            <div class="book-info">
+              <div class="t">EBS 다큐프라임 자본주의</div>
+              <div class="a">정지은, 고희정 · 06.04</div>
+            </div>
+          </a>
+
+          <a href="book.html" class="book" style="--cover: url('https://image.aladin.co.kr/product/24394/37/cover200/s302934110_1.jpg')">
+            <div class="book-3d">
+              <div class="spine">
+              <div class="spine-title">삼체 1</div>
+              <div class="spine-author">류츠신</div>
+            </div>
+              <div class="face-cover">
+                <img src="https://image.aladin.co.kr/product/24394/37/cover200/s302934110_1.jpg" alt="삼체 1" loading="lazy"/>
+              </div>
+            </div>
+            <div class="book-info">
+              <div class="t">삼체 1</div>
+              <div class="a">류츠신 · 04.25</div>
+            </div>
+          </a>
+
+          <a href="book.html" class="book" style="--cover: url('https://image.aladin.co.kr/product/32471/14/cover200/k262935400_1.jpg')">
+            <div class="book-3d">
+              <div class="spine">
+              <div class="spine-title">뇌는 어떻게 자존감</div>
+              <div class="spine-author">김학진</div>
+            </div>
+              <div class="face-cover">
+                <img src="https://image.aladin.co.kr/product/32471/14/cover200/k262935400_1.jpg" alt="뇌는 어떻게 자존감을 설계하는가" loading="lazy"/>
+              </div>
+            </div>
+            <div class="book-info">
+              <div class="t">뇌는 어떻게 자존감을 설계하는가</div>
+              <div class="a">김학진 · 04.16</div>
+            </div>
+          </a>
+
+          <a href="book.html" class="book" style="--cover: url('https://image.aladin.co.kr/product/29281/68/cover200/k122837904_2.jpg')">
+            <div class="book-3d">
+              <div class="spine">
+              <div class="spine-title">작별 인사</div>
+              <div class="spine-author">김영하</div>
+            </div>
+              <div class="face-cover">
+                <img src="https://image.aladin.co.kr/product/29281/68/cover200/k122837904_2.jpg" alt="작별 인사" loading="lazy"/>
+              </div>
+            </div>
+            <div class="book-info">
+              <div class="t">작별 인사</div>
+              <div class="a">김영하 · 03.10</div>
+            </div>
+          </a>
+
+          <a href="book.html" class="book" style="--cover: url('https://image.aladin.co.kr/product/33050/80/cover200/k982937999_2.jpg')">
+            <div class="book-3d">
+              <div class="spine">
+              <div class="spine-title">좋은 기분</div>
+              <div class="spine-author">녹싸</div>
+            </div>
+              <div class="face-cover">
+                <img src="https://image.aladin.co.kr/product/33050/80/cover200/k982937999_2.jpg" alt="좋은 기분" loading="lazy"/>
+              </div>
+            </div>
+            <div class="book-info">
+              <div class="t">좋은 기분</div>
+              <div class="a">녹싸 · 02.13</div>
+            </div>
+          </a>
+
+          <a href="book.html" class="book" style="--cover: url('https://image.aladin.co.kr/product/10363/54/cover200/s972933577_1.jpg')">
+            <div class="book-3d">
+              <div class="spine">
+              <div class="spine-title">사랑의 생애</div>
+              <div class="spine-author">이승우</div>
+            </div>
+              <div class="face-cover">
+                <img src="https://image.aladin.co.kr/product/10363/54/cover200/s972933577_1.jpg" alt="사랑의 생애" loading="lazy"/>
+              </div>
+            </div>
+            <div class="book-info">
+              <div class="t">사랑의 생애</div>
+              <div class="a">이승우 · 01.16</div>
+            </div>
+          </a>
+
+        </div>
+      </div>
+
+      <!-- 내 책장 (Bella 개인 소장/읽은 책) — populated by JS below -->
+      <div class="shelf-group" data-shelf-group="mine" hidden>
+        <div class="shelf-year">내 책장 · 4권</div>
+        <div class="shelf" data-mine-shelf></div>
+      </div>
+    </section>
+
+    <footer>말하듯 글쓰기 · 2024 –</footer>
+  </div>
+</main>
+
+<script>
+  // Month names shared by date-label injectors below.
+  const MONTH_NAMES = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+
+  // Prepend a `MMM` badge to each book in the group shelves (year is already
+  // shown in the shelf-group header). Month is parsed from the "저자 · MM.DD"
+  // line. Mine-shelf books get their own label inserted later in renderMineBooks().
+  (function () {
+    document.querySelectorAll('.shelf-group[data-shelf-group="group"]').forEach((group) => {
+      group.querySelectorAll('.book').forEach((book) => {
+        const aEl = book.querySelector('.book-info .a');
+        const m = aEl?.textContent.match(/·\s*(\d{1,2})\./);
+        const month = m ? parseInt(m[1], 10) : null;
+        if (!month || !aEl) return;
+        // Strip the "· MM.DD" tail so author stands alone below the cover.
+        aEl.textContent = aEl.textContent.replace(/\s*·\s*\d{1,2}\.\d{1,2}\s*$/, '');
+        const badge = document.createElement('div');
+        badge.className = 'book-date';
+        badge.textContent = MONTH_NAMES[month - 1];
+        book.prepend(badge);
+      });
+    });
+  })();
+
+  // Reflect each book's physical thickness in its spine width. Page counts
+  // are sourced from Aladin's ItemLookUp API — ideally fetched server-side
+  // using a TTB key (browser calls are blocked by CORS). For the mockup
+  // we use a static map keyed by the Aladin image identifier. When moving
+  // to Next.js, replace this lookup with a server-rendered data attribute.
+  (function () {
+    const pagesByKey = {
+      '8937480972': 528, 's292032111': 400, 'k602137105': 152,
+      'k982037474': 320, '8930041752': 392, 'k202838025': 344,
+      '8965962099': 288, '8954646727': 292, 'k892938216': 260,
+      '8932473900': 648, 's937460882': 552, 's062934786': 200,
+      'k952038643': 264, '8957365796': 392, 's302934110': 520,
+      'k262935400': 392, 'k122837904': 304, 'k982937999': 244,
+      's972933577': 288, 'k742731243': 288,
+    };
+    // Map 100p → ~40px, 400p → ~64px, 650p → ~84px (clamped).
+    const pagesToWidth = (p) => Math.max(36, Math.min(88, Math.round(32 + p * 0.08)));
+    document.querySelectorAll('.book').forEach((book) => {
+      const m = (book.getAttribute('style') || '').match(/cover200\/([^_\.]+)/);
+      const key = m && m[1];
+      const pages = key && pagesByKey[key];
+      if (!pages) return;
+      book.dataset.pages = String(pages);
+      book.style.setProperty('--spine-width', pagesToWidth(pages) + 'px');
+    });
+  })();
+
+  // Sample each cover's leftmost pixels (the strip that becomes the spine)
+  // and flip the spine text to black when the resulting color is too light
+  // for white text per WCAG. Threshold 0.179 is the luminance where a
+  // black foreground yields a higher contrast ratio than a white one.
+  (function () {
+    const books = document.querySelectorAll('.book');
+    const toLinear = (c) => {
+      c /= 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    };
+    books.forEach((book) => {
+      const match = (book.getAttribute('style') || '').match(/url\(['"]?([^'")]+)['"]?\)/);
+      if (!match) return;
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const w = Math.min(3, img.naturalWidth);
+          const h = img.naturalHeight;
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          const data = ctx.getImageData(0, 0, w, h).data;
+          let r = 0, g = 0, b = 0, n = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
+          }
+          r /= n; g /= n; b /= n;
+          const L = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+          if (L > 0.179) book.dataset.spineTheme = 'light';
+        } catch (e) {
+          // Cross-origin read blocked — keep default white text.
+        }
+      };
+      img.src = match[1];
+    });
+  })();
+
+  // Shelf picker: replaces the hero title with a dropdown so users can
+  // swap between the shared shelf, personal shelf, and 전체보기.
+  // Also seeds a few sample books into the "내 책장" shelf-group so the
+  // feature is demoable in the mockup.
+  (function () {
+    const trigger = document.querySelector('.shelf-picker-trigger');
+    const menu = document.querySelector('.shelf-picker-menu');
+    const label = document.querySelector('.shelf-picker-label');
+    const heroSub = document.querySelector('.hero .sub');
+    const count = document.querySelector('.bookshelf .count');
+    const mineShelf = document.querySelector('[data-mine-shelf]');
+    if (!trigger || !menu || !label) return;
+
+    // --- Sample 내 책장 books (would come from DB in production) ---
+    const mineBooks = [
+      { title: '소년이 온다',            author: '한강',         color: '#1F2E3D', date: '2024.12' },
+      { title: '아침의 피아노',          author: '김진영',       color: '#2A2A2A', date: '2022.08' },
+      { title: '걷기의 인문학',          author: '리베카 솔닛',  color: '#5A6B45', date: '2023.03' },
+      { title: '나는 왜 너를 사랑하는가', author: '알랭 드 보통', color: '#9B3838', date: '2021.06' },
+    ];
+
+    const splitTitle = (t) => {
+      if (t.length <= 6) return [t];
+      const mid = Math.ceil(t.length / 2);
+      return [t.slice(0, mid), t.slice(mid)];
+    };
+
+    const makeCoverUri = ({ title, author, color }) => {
+      const lines = splitTitle(title);
+      const fontSize = lines[0].length > 7 ? 17 : 22;
+      const titleSvg = lines
+        .map((ln, i) => `<text x="100" y="${138 + i * (fontSize + 6)}" text-anchor="middle" font-family="sans-serif" font-size="${fontSize}" font-weight="600" fill="white">${ln}</text>`)
+        .join('');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300"><rect width="200" height="300" fill="${color}"/>${titleSvg}<text x="100" y="272" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white" opacity="0.7">${author}</text></svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    };
+
+    const renderMineBooks = () => {
+      if (!mineShelf) return;
+      mineBooks.forEach((b) => {
+        const uri = makeCoverUri(b);
+        const [yr, mo] = b.date.split('.');
+        const badge = `${MONTH_NAMES[parseInt(mo, 10) - 1]} ${yr}`;
+        const a = document.createElement('a');
+        a.href = 'book.html';
+        a.className = 'book';
+        a.style.setProperty('--cover', `url("${uri}")`);
+        a.innerHTML = `
+          <div class="book-date">${badge}</div>
+          <div class="book-3d">
+            <div class="spine"><div class="spine-title">${b.title}</div></div>
+            <div class="face-cover"><img src="${uri}" alt="${b.title}" loading="lazy"/></div>
+          </div>
+          <div class="book-info">
+            <div class="t">${b.title}</div>
+            <div class="a">${b.author}</div>
+          </div>`;
+        mineShelf.appendChild(a);
+      });
+    };
+
+    // --- Filter shelves by selection ---
+    const countBooksFor = (shelfId) => {
+      return [...document.querySelectorAll('.shelf [class~="book"]')]
+        .filter((b) => {
+          const g = b.closest('[data-shelf-group]')?.dataset.shelfGroup || 'group';
+          return shelfId === 'all' || g === shelfId;
+        }).length;
+    };
+
+    const subtextFor = (shelfId) => {
+      const n = countBooksFor(shelfId);
+      if (shelfId === 'group') return `함께 읽고 나눈 ${n}권`;
+      if (shelfId === 'mine') return `Bella의 책장 · ${n}권`;
+      return `모두 ${n}권`;
+    };
+
+    const applyShelf = (shelfId) => {
+      document.querySelectorAll('[data-shelf-group]').forEach((el) => {
+        const g = el.dataset.shelfGroup;
+        el.hidden = !(shelfId === 'all' || g === shelfId);
+      });
+      if (heroSub) heroSub.textContent = subtextFor(shelfId);
+      if (count) count.textContent = `${countBooksFor(shelfId)}권`;
+    };
+
+    // --- Dropdown open/close ---
+    const open = () => { trigger.setAttribute('aria-expanded', 'true'); menu.hidden = false; };
+    const close = () => { trigger.setAttribute('aria-expanded', 'false'); menu.hidden = true; };
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      trigger.getAttribute('aria-expanded') === 'true' ? close() : open();
+    });
+
+    menu.addEventListener('click', (e) => {
+      const item = e.target.closest('.shelf-picker-item');
+      if (!item) return;
+      if (item.dataset.shelf === 'new') { close(); return; }   // TODO: new-shelf flow
+      menu.querySelectorAll('.shelf-picker-item[role="option"]').forEach((it) => {
+        if (it.dataset.shelf === 'new') return;
+        it.setAttribute('aria-selected', it === item ? 'true' : 'false');
+      });
+      label.textContent = item.querySelector('span').textContent;
+      applyShelf(item.dataset.shelf);
+      close();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!trigger.contains(e.target) && !menu.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+
+    // --- Init ---
+    renderMineBooks();
+    applyShelf('group');  // default selection
+  })();
+
+  // View switch (segment control): toggles the bookshelf between spine
+  // and cover layouts by flipping data-view on the section.
+  (function () {
+    document.querySelectorAll('.view-switch').forEach((group) => {
+      const section = group.closest('[data-view]');
+      if (!section) return;
+      group.addEventListener('click', (e) => {
+        const btn = e.target.closest('.view-btn');
+        if (!btn || btn.classList.contains('active')) return;
+        const view = btn.dataset.view;
+        section.setAttribute('data-view', view);
+        group.querySelectorAll('.view-btn').forEach((b) => {
+          const on = b.dataset.view === view;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>새 책 등록 · 말하듯 글쓰기</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="topnav">
+    <div class="container topnav-inner">
+      <a href="index.html" class="brand">말하듯 글쓰기<span class="dot">.</span></a>
+      <div class="topnav-links">
+        <a href="index.html">책장</a>
+        <a href="wishlist.html">위시리스트</a>
+        <a href="#">멤버</a>
+        <a href="#">나의 기록</a>
+      </div>
+      <div class="topnav-user">
+        <div class="avatar" title="Bella">B</div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="editor-layout">
+    <a href="index.html" class="back-link">← 책장으로</a>
+
+    <header style="margin-bottom: 32px;">
+      <h1 style="font-size:28px;">이번 달의 책 등록</h1>
+      <p style="color:var(--text-secondary); margin-top:6px; font-size:14px;">
+        제목이나 ISBN을 검색하거나 위시리스트에서 고를 수 있어요.
+      </p>
+    </header>
+
+    <form>
+      <div class="field">
+        <label>독서 기간</label>
+        <div style="display:flex; gap:12px; align-items:center;">
+          <input type="date" class="input" value="2026-05-01" style="max-width:180px;" />
+          <span style="color:var(--text-tertiary);">~</span>
+          <input type="date" class="input" value="2026-05-28" style="max-width:180px;" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="search">책 검색</label>
+        <input type="text" class="input" id="search" placeholder="책 제목, 저자, ISBN" value="향모를 땋으며" />
+
+        <div class="search-dropdown">
+          <div class="search-result">
+            <div class="search-result-cover cover-moss">
+            </div>
+            <div>
+              <div class="search-result-title">향모를 땋으며</div>
+              <div class="search-result-meta">로빈 월 키머러 · 에이도스 · 2020</div>
+            </div>
+          </div>
+          <div class="search-result">
+            <div class="search-result-cover cover-sage">
+            </div>
+            <div>
+              <div class="search-result-title">향모를 땋으며 (양장본)</div>
+              <div class="search-result-meta">로빈 월 키머러 · 에이도스 · 2023</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>태그</label>
+        <div class="chips">
+          <button type="button" class="chip active">에세이</button>
+          <button type="button" class="chip">소설</button>
+          <button type="button" class="chip">과학</button>
+          <button type="button" class="chip">경제</button>
+          <button type="button" class="chip">경영</button>
+          <button type="button" class="chip">자기계발</button>
+          <button type="button" class="chip">정치</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>이모지 <span style="color:var(--text-tertiary); font-weight:400;">(표지에 크게 표시돼요)</span></label>
+        <input type="text" class="input" value="🌾" style="max-width:120px; font-size:22px; text-align:center;" />
+      </div>
+
+      <div style="padding:16px; background:var(--accent-soft); border-radius:8px; font-size:13px; color:var(--accent); margin:20px 0;">
+        ✓ 표지 미리보기
+      </div>
+
+      <div class="preview-card">
+        <div class="preview-card-cover cover-moss" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+          <div style="font-size:22px; margin-bottom:4px;">🌾</div>
+          <div style="font-size:9px; text-align:center;">향모를 땋으며</div>
+        </div>
+        <div style="flex:1;">
+          <div style="font-weight:600;">향모를 땋으며</div>
+          <div style="font-size:13px; color:var(--text-secondary); margin-top:2px;">로빈 월 키머러 · 에이도스 · 2020</div>
+          <div style="font-size:12px; color:var(--text-tertiary); margin-top:8px;">
+            <span class="tag-badge tag-essay">에세이</span>
+            <span style="margin-left:8px;">2026.05.01 ~ 05.28</span>
+          </div>
+        </div>
+      </div>
+
+      <details style="margin-top:24px; color:var(--text-secondary); font-size:13px;">
+        <summary style="cursor:pointer; user-select:none;">직접 입력 (검색에 없는 책)</summary>
+        <div style="padding-top:16px;">
+          <div class="field">
+            <label>제목</label>
+            <input type="text" class="input" />
+          </div>
+          <div class="field">
+            <label>저자</label>
+            <input type="text" class="input" />
+          </div>
+          <div class="field">
+            <label>표지 이미지 <span style="color:var(--text-tertiary); font-weight:400;">(선택 - 없으면 이모지만 사용)</span></label>
+            <div class="upload-box">
+              <div style="font-size:20px; margin-bottom:6px;">+</div>
+              <div>표지 이미지 업로드</div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <div class="form-actions">
+        <a href="index.html" class="btn btn-ghost">취소</a>
+        <button type="submit" class="btn btn-primary">책장에 추가</button>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

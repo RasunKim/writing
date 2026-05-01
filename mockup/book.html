@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오래된 질문 · 말하듯 글쓰기</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="topnav">
+    <div class="container topnav-inner">
+      <a href="index.html" class="brand">말하듯 글쓰기<span class="dot">.</span></a>
+      <div class="topnav-links">
+        <a href="index.html" class="active">책장</a>
+        <a href="wishlist.html">위시리스트</a>
+        <a href="#">멤버</a>
+        <a href="#">나의 기록</a>
+      </div>
+      <div class="topnav-user">
+        <a href="new-book.html" class="btn btn-primary btn-sm">+ 새 책 등록</a>
+        <div class="avatar" title="Bella">B</div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div style="padding-top: 24px;">
+      <a href="index.html" class="back-link">← 책장으로</a>
+    </div>
+
+    <header class="detail-header">
+      <div class="detail-cover-wrap">
+        <div class="detail-cover">
+          <img src="https://image.aladin.co.kr/product/27134/83/cover200/k742731243_1.jpg" alt="오래된 질문" />
+        </div>
+      </div>
+
+      <div class="detail-info">
+        <div class="info-meta-line">
+          <span>이번 달</span>
+          <span class="dot"></span>
+          <span>3주차 진행 중</span>
+        </div>
+        <h1>오래된 질문</h1>
+        <p class="author-line">장원재 · 에세이</p>
+
+        <div class="detail-meta">
+          <dl>
+            <dt>태그</dt><dd><span class="tag-badge tag-essay">에세이</span></dd>
+            <dt>기간</dt>
+            <dd>
+              <span class="meta-editable">2026. 4. 16 ~ 5. 13</span>
+              <button class="btn btn-ghost btn-sm meta-edit-btn" type="button" aria-label="기간 수정">수정</button>
+            </dd>
+            <dt>평가</dt>
+            <dd>
+              <span class="rating-stars" aria-label="평균 별점 4.5">★★★★<span class="rating-half">★</span></span>
+              <span class="rating-value">4.5</span>
+              <span class="rating-count">· 멤버 2명</span>
+            </dd>
+          </dl>
+        </div>
+      </div>
+    </header>
+
+    <section class="records-section">
+      <div class="records-header">
+        <h2>우리의 감상</h2>
+        <span class="progress">2 / 3명 작성</span>
+      </div>
+
+        <!-- Bella의 기록 -->
+        <article class="record-card">
+          <header class="record-header">
+            <div class="avatar" title="Bella">B</div>
+            <div class="record-identity">
+              <div class="record-author">Bella · 나 <span class="record-rating">★★★★☆</span></div>
+              <div class="record-date">2025. 5. 8</div>
+            </div>
+            <button class="btn btn-ghost btn-sm record-action">수정</button>
+          </header>
+          <div class="record-content">전경린의 문장은 느리고 조용한데, 읽고 나면 오래 남는다. 이번 책은 집이라는 공간을 통해 한 사람의 내면을 들여다보는 방식이 인상적이었다.
+
+혼자 사는 삶에 대한 묘사가 공감되는 부분이 많았다. 특히 창 밖을 바라보는 장면, 혼자 차를 끓이는 장면 같은 일상의 순간을 멈춰 세워 바라보는 시선이 좋았다. "집"은 단순히 공간이 아니라 자기 자신을 들이는 그릇이라는 생각이 들었다.
+
+다음 모임에서 이야기하고 싶은 것:
+- '자기만의 방'(버지니아 울프)과의 차이
+- 집이 곧 정체성이 될 수 있는가</div>
+          <div class="record-images">
+            <div class="record-image">책 구절 메모</div>
+            <div class="record-image">나의 책상</div>
+          </div>
+        </article>
+
+        <!-- 지은의 기록 -->
+        <article class="record-card">
+          <header class="record-header">
+            <div class="avatar" style="background:#E8D5C4; color:#8B5A3C;">지</div>
+            <div class="record-identity">
+              <div class="record-author">지은 <span class="record-rating">★★★★★</span></div>
+              <div class="record-date">2025. 5. 6</div>
+            </div>
+          </header>
+          <div class="record-content">느리게 읽었다. 빠르게 읽을 수 있는 책이 아니기도 하고. 문장 하나하나 곱씹으면서 읽었는데, 그렇게 읽어야 하는 책이라고 생각해.
+
+전경린 작가를 처음 읽었는데 문체에 매료됐다. 묘사가 감각적이면서도 과하지 않고, 감정을 전달하는 방식이 세련됐다. 특히 주인공이 이사하는 장면에서 짐을 하나씩 풀면서 공간과 관계 맺는 과정이 묘사된 부분이 좋았다.</div>
+        </article>
+
+        <!-- 현수가 아직 안씀 -->
+        <article class="record-card" style="opacity: 0.5;">
+          <header class="record-header">
+            <div class="avatar" style="background:#D6E4D6; color:#4A5D4A;">현</div>
+            <div>
+              <div class="record-author">현수</div>
+              <div class="record-date" style="color: var(--text-tertiary);">아직 작성 전</div>
+            </div>
+          </header>
+        </article>
+    </section>
+  </main>
+</body>
+</html>
